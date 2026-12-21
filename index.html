@@ -411,9 +411,300 @@
     }
     .reveal.visible { opacity: 1; transform: translateY(0); }
   </style>
-</head>
-<body class="font-sans antialiased selection:bg-[#f2c997]/30 selection:text-[#fff9f2]">
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  body.intro-locked {
+    overflow: hidden;
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  }
+
+  #intro-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow: hidden;
+    background: #090d1a;
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  }
+
+  .intro-curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.6%;
+    background:
+      radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.24), transparent 46%),
+      radial-gradient(circle at 82% 76%, rgba(242, 201, 151, 0.22), transparent 48%),
+      linear-gradient(150deg, #090d1a 0%, #121a34 55%, #1c1530 100%);
+    transition: transform 1.3s cubic-bezier(0.77, 0, 0.175, 1);
+    will-change: transform;
+  }
+  .intro-curtain.left { left: 0; border-right: 1px solid rgba(242, 201, 151, 0.24); }
+  .intro-curtain.right { right: 0; border-left: 1px solid rgba(242, 201, 151, 0.24); }
+
+  .intro-beam {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent 36%, rgba(255, 243, 214, 0.65) 50%, transparent 64%);
+    transform: translateX(-110%);
+    transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  }
+
+  .intro-box {
+    position: relative;
+    z-index: 4;
+    max-width: 660px;
+    width: 100%;
+    padding: 38px 28px 34px;
+    border-radius: 30px;
+    text-align: center;
+    background: rgba(13, 19, 38, 0.72);
+    border: 1px solid rgba(255, 241, 224, 0.16);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 34px 80px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 250, 244, 0.14);
+    transition: opacity 0.7s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease;
+  }
+
+  .intro-emote-chip {
+    position: absolute;
+    font-size: 1.25rem;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    animation: introChipFloat 3.6s ease-in-out infinite;
+  }
+
+  @keyframes introChipFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-9px) scale(1.12); }
+  }
+
+  .intro-pill {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    margin-bottom: 14px;
+  }
+
+  .intro-title {
+    font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+    font-size: clamp(2.05rem, 4.8vw, 3.15rem);
+    font-weight: 700;
+    line-height: 1.12;
+    color: #f8fafc;
+    margin: 0 0 14px;
+  }
+  .intro-title span {
+    background: linear-gradient(110deg, #93c5fd 0%, #bae6fd 45%, #fde68a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .intro-sub {
+    font-family: "Lora", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    color: #e2e8f0;
+    max-width: 470px;
+    margin: 0 auto 26px;
+    line-height: 1.55;
+  }
+
+  .intro-orb-stage {
+    position: relative;
+    max-width: 400px;
+    height: 176px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .intro-orb-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.25s ease;
+  }
+  .intro-orb-node:hover { transform: translateY(-4px) scale(1.04); }
+  .intro-orb-node.side { position: absolute; bottom: 18px; }
+  .intro-orb-node.left { left: 26px; }
+  .intro-orb-node.right { right: 26px; }
+  .intro-orb-node.main { z-index: 2; }
+
+  .intro-orb-sphere {
+    width: 96px;
+    height: 96px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid rgba(147, 197, 253, 0.55);
+    background: radial-gradient(circle at 35% 28%, rgba(226, 240, 255, 0.45), rgba(30, 58, 95, 0.85) 68%, rgba(15, 23, 42, 0.95) 100%);
+    box-shadow: 0 0 28px rgba(125, 211, 252, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.2);
+    animation: introSphereFloat 3.4s ease-in-out infinite;
+  }
+  .intro-orb-node.side .intro-orb-sphere { width: 56px; height: 56px; border-width: 1.5px; animation-duration: 4.1s; }
+  .intro-orb-node.left .intro-orb-sphere {
+    border-color: rgba(196, 181, 253, 0.45);
+    background: radial-gradient(circle at 35% 28%, rgba(243, 232, 255, 0.32), rgba(59, 46, 84, 0.85) 72%, rgba(15, 23, 42, 0.95) 100%);
+    box-shadow: 0 0 20px rgba(167, 139, 250, 0.25);
+  }
+  .intro-orb-node.right .intro-orb-sphere {
+    border-color: rgba(253, 230, 138, 0.42);
+    background: radial-gradient(circle at 35% 28%, rgba(254, 243, 199, 0.32), rgba(74, 62, 48, 0.85) 72%, rgba(15, 23, 42, 0.95) 100%);
+    box-shadow: 0 0 20px rgba(242, 201, 151, 0.22);
+  }
+
+  .intro-orb-face { width: 54px; height: 36px; color: #f8fafc; }
+  .intro-orb-node.side .intro-orb-face { width: 34px; height: 24px; }
+  .intro-orb-img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    border-radius: 9999px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  }
+
+  .intro-orb-label {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #bae6fd;
+    text-shadow: 0 0 12px rgba(125, 211, 252, 0.65);
+  }
+  .intro-orb-node.side .intro-orb-label { font-size: 0.66rem; color: #cbd5e1; text-shadow: none; }
+
+  @keyframes introSphereFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .intro-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 13px 32px;
+    border: 0;
+    border-radius: 999px;
+    font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #0f172a;
+    background: linear-gradient(100deg, #fde68a 0%, #f5d0a9 52%, #bae6fd 100%);
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(186, 230, 253, 0.35), 0 14px 30px -10px rgba(0, 0, 0, 0.65);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+  }
+  .intro-btn:hover { transform: translateY(-2px) scale(1.04); }
+
+  #intro-splash.is-opening { pointer-events: none; background: transparent; }
+  #intro-splash.is-opening .intro-curtain.left { transform: translateX(-104%); }
+  #intro-splash.is-opening .intro-curtain.right { transform: translateX(104%); }
+  #intro-splash.is-opening .intro-beam { opacity: 1; transform: translateX(110%); }
+  #intro-splash.is-opening .intro-box { opacity: 0; transform: scale(1.1); filter: blur(10px); }
+
+  body > header, body > main {
+    transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.05s ease;
+  }
+  body.intro-locked > header, body.intro-locked > main {
+    transform: scale(0.965);
+    opacity: 0.35;
+  }
+</style></head>
+<body class="font-sans antialiased intro-locked selection:bg-[#f2c997]/30 selection:text-[#fff9f2]">
   <!-- Twilight background layers -->
+  <div id="intro-splash" role="dialog" aria-modal="true" aria-label="Màn hình chào Portfolio">
+  <div class="intro-curtain left"></div>
+  <div class="intro-curtain right"></div>
+  <div class="intro-beam"></div>
+
+  <div class="intro-box">
+    <div class="intro-orb-stage">
+      <span class="intro-emote-chip" style="top: 6px; left: 54px;">🪐</span>
+      <span class="intro-emote-chip" style="top: 8px; right: 56px; animation-delay: -1.1s;">✨</span>
+      <span class="intro-emote-chip" style="bottom: 4px; left: 108px; animation-delay: -2.2s;">🧪</span>
+      <span class="intro-emote-chip" style="top: 72px; right: 8px; animation-delay: -1.7s;">🚀</span>
+
+      <div class="intro-orb-node side left" data-labels="Hu Tao | Hi! | ✨">
+        <div class="intro-orb-sphere">
+          <img
+            src="Images/hutao.png"
+            alt="Hu Tao"
+            class="intro-orb-img"
+            onerror="if(!this.dataset.r){this.dataset.r=1;this.src='images/hutao.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
+          />
+          <svg class="intro-orb-face" style="display:none" viewBox="0 0 60 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="17" r="2.6" fill="currentColor"/>
+            <circle cx="40" cy="17" r="2.6" fill="currentColor"/>
+            <path d="M22 25 Q30 32 38 25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="intro-orb-label">Hu Tao</span>
+      </div>
+
+      <div class="intro-orb-node main" data-labels="Paimon | Ehe~ | Vào nào!">
+        <div class="intro-orb-sphere">
+          <img
+            src="Images/paimon.png"
+            alt="Paimon"
+            class="intro-orb-img"
+            onerror="if(!this.dataset.r){this.dataset.r=1;this.src='images/paimon.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
+          />
+          <svg class="intro-orb-face" style="display:none" viewBox="0 0 60 40" fill="none" aria-hidden="true">
+            <circle cx="19" cy="16" r="3" fill="currentColor"/>
+            <circle cx="41" cy="16" r="3" fill="currentColor"/>
+            <path d="M21 25 Q30 34 39 25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="intro-orb-label">Paimon</span>
+      </div>
+
+      <div class="intro-orb-node side right" data-labels="Zhongli | Mời vào | 🍵">
+        <div class="intro-orb-sphere">
+          <img
+            src="Images/zhongli.png"
+            alt="Zhongli"
+            class="intro-orb-img"
+            onerror="if(!this.dataset.r){this.dataset.r=1;this.src='images/zhongli.png';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
+          />
+          <svg class="intro-orb-face" style="display:none" viewBox="0 0 60 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="17" r="2.6" fill="currentColor"/>
+            <circle cx="40" cy="17" r="2.6" fill="currentColor"/>
+            <path d="M22 25 Q30 32 38 25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="intro-orb-label">Zhongli</span>
+      </div>
+    </div>
+
+    <span class="intro-pill">MSSV 26001033</span>
+    <h1 class="intro-title">Portfolio <span>Cá Nhân</span> của<br /><span>Nguyễn Quang Huy</span></h1>
+    <p class="intro-sub">
+      Hành trình học tập môn Nhập môn Công nghệ số &amp; Ứng dụng Trí tuệ nhân tạo tại Trường ĐH Khoa học Tự nhiên — ĐHQGHN.
+    </p>
+    <button id="intro-start-btn" type="button" class="intro-btn">Let's get started &rarr;</button>
+  </div>
+</div>
   <div class="twilight-sky"></div>
   <div class="aurora-mist mist-1"></div>
   <div class="aurora-mist mist-2"></div>
@@ -1670,5 +1961,37 @@
       }
     });
   </script>
-</body>
+<script>
+  (() => {
+    const splash = document.getElementById('intro-splash');
+    const btn = document.getElementById('intro-start-btn');
+    if (!splash || !btn) return;
+
+    splash.querySelectorAll('.intro-orb-node').forEach((node) => {
+      const label = node.querySelector('.intro-orb-label');
+      const pool = (node.dataset.labels || '').split('|').map((s) => s.trim()).filter(Boolean);
+      let idx = 0;
+      node.addEventListener('click', () => {
+        if (!label || !pool.length) return;
+        idx = (idx + 1) % pool.length;
+        label.textContent = pool[idx];
+      });
+    });
+
+    const enter = () => {
+      if (splash.classList.contains('is-opening')) return;
+      splash.classList.add('is-opening');
+      document.body.classList.remove('intro-locked');
+      setTimeout(() => splash.remove(), 1400);
+    };
+
+    btn.addEventListener('click', enter);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        enter();
+      }
+    }, { once: true });
+  })();
+</script></body>
 </html>
